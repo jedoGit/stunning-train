@@ -10,8 +10,13 @@
 
 from datetime import date
 
-def sort_releases(releases: list[dict[str, str | date]]) -> list[dict[str, str]]:
+def sort_releases(releases: list[dict[str, str | date]]) -> list[dict[str, date| str]]:
     return sorted(releases, key=lambda r: (r["date"], r["name"]))
+
+def last_three(releases: list[dict[str, date | str]]) -> list[dict[str, date | str]]:
+    last_three = releases[-3:]
+    last_three_newest_first = last_three[::-1]
+    return last_three_newest_first
 
 def main():
     releases =  [
@@ -24,15 +29,10 @@ def main():
     # Sort the release records by date then by name
     sorted_list = sort_releases(releases)
 
-    # Return the last 3 releases, newest first.
-    last_three_releases = sorted_list[-3:]
-
-    # Slicing will return a new copy of the list.
-    last_three_releases_newest_first = last_three_releases[::-1]
+    last_three_releases_newest_first = last_three(sorted_list)
 
     print(f"before: {releases}")
     print(f"after: {sorted_list}")
-    print(f"last 3 releases: {last_three_releases}")
     print(f"last 3 releases newest first: {last_three_releases_newest_first}")
 
 if __name__ == "__main__":

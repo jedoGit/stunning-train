@@ -62,7 +62,7 @@ def main():
     top_errors_codes = top_errors(logs, k)
     all_errors_codes = errors_codes(logs)
 
-    print(f"All Error Codes: {set(all_errors_codes.items())}")
+    print(f"All Error Codes: {list(all_errors_codes.items())}")
     print(f"Top {k} Error Codes: {top_errors_codes}")
 
 

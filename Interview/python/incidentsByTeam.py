@@ -39,6 +39,7 @@ def main():
 
     res = incidents_by_team(incidents)
 
+    print(f"Incidents log: {incidents}")
     print(f"Incidents by team: {res}")
 
 

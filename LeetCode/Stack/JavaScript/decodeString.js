@@ -29,49 +29,85 @@
 // TC: O(n) We're looping through the input string
 // SC: O(n) We're creating a stack
 
-/**
- * @param {string} s
- * @return {string}
- */
-var decodeString = function (s) {
-  let myStack = [];
+const Result = { PASS: "\x1b[92mPASS\x1b[0m", FAIL: "\x1b[91mFAIL\x1b[0m" };
 
-  // we want to loop through the chars in the string array
-  for (let i = 0; i < s.length; i++) {
-    // Push everything in to the stack until we see "]"
-    // Then, we decode the string
-    if (s.at(i) !== "]") {
-      myStack.push(s.at(i));
-      continue;
-    }
-
-    // We saw "]", we now decode the string
-    // We now start popping the stack and assemble the string
-    let curChar = myStack.pop();
-    let tempStr = "";
-
-    while (curChar !== "[") {
-      tempStr = curChar + tempStr; // we want to put the current in the front just like unshift()
-      curChar = myStack.pop();
-    }
-
-    // Since we exited the while loop, we found the "[" so we'll check the multiplier
-    let k = "";
-    curChar = myStack.pop();
-
-    // The multiplier might by multiple digits
-    while (!isNaN(curChar)) {
-      k = curChar + k; // we want to put the current in the front just like unshift()
-      curChar = myStack.pop();
-    }
-
-    // At this point, we exited the while loop, and also we popped the last char in the stack.
-    // We need to push it back.
-    myStack.push(curChar);
-
-    // Then we need to push the decoded string back to the stack
-    myStack.push(tempStr.repeat(k));
+class DecodeStringRecord {
+  constructor(s, expected) {
+    this.s = s;
+    this.expected = expected;
   }
+}
 
-  return myStack.join("");
-};
+class Solution {
+  /**
+   * @param {string} s
+   * @return {string}
+   */
+  decodeString(s) {
+    let myStack = [];
+
+    // we want to loop through the chars in the string array
+    for (let i = 0; i < s.length; i++) {
+      // Push everything in to the stack until we see "]"
+      // Then, we decode the string
+      if (s.at(i) !== "]") {
+        myStack.push(s.at(i));
+        continue;
+      }
+
+      // We saw "]", we now decode the string
+      // We now start popping the stack and assemble the string
+      let curChar = myStack.pop();
+      let tempStr = "";
+
+      while (curChar !== "[") {
+        tempStr = curChar + tempStr; // we want to put the current in the front just like unshift()
+        curChar = myStack.pop();
+      }
+
+      // Since we exited the while loop, we found the "[" so we'll check the multiplier
+      let k = "";
+      curChar = myStack.pop();
+
+      // The multiplier might by multiple digits
+      while (!isNaN(curChar)) {
+        k = curChar + k; // we want to put the current in the front just like unshift()
+        curChar = myStack.pop();
+      }
+
+      // At this point, we exited the while loop, and also we popped the last char in the stack.
+      // We need to push it back.
+      myStack.push(curChar);
+
+      // Then we need to push the decoded string back to the stack
+      myStack.push(tempStr.repeat(k));
+    }
+
+    return myStack.join("");
+  }
+}
+
+function testSolution(record) {
+  const solution = new Solution();
+  const result = solution.decodeString(record.s);
+  const pass = result === record.expected;
+
+  console.log(`Input: s = ${JSON.stringify(record.s)}`);
+  console.log(`Expected: ${JSON.stringify(record.expected)}`);
+  console.log(`Result: ${JSON.stringify(result)}`);
+  console.log(pass ? Result.PASS : Result.FAIL);
+}
+
+const records = [
+  new DecodeStringRecord("3[a]2[bc]", "aaabcbc"),
+  new DecodeStringRecord("3[a2[c]]", "accaccacc"),
+  new DecodeStringRecord("2[abc]3[cd]ef", "abcabccdcdcdef"),
+  new DecodeStringRecord("abc", "abc"),
+  new DecodeStringRecord("10[a]", "aaaaaaaaaa"),
+];
+
+records.forEach((record, index) => {
+  console.log(`# Test case ${index + 1}`);
+  testSolution(record);
+  console.log("----------------------------------------");
+});

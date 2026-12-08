@@ -37,6 +37,16 @@
 // TC: O(1), for push, pop, top, and getMin
 // SC: O(n), we're maintaining 2 stacks to hold elements
 
+const Result = { PASS: "\x1b[92mPASS\x1b[0m", FAIL: "\x1b[91mFAIL\x1b[0m" };
+
+class MinStackRecord {
+  constructor(operations, args, expected) {
+    this.operations = operations;
+    this.args = args;
+    this.expected = expected;
+  }
+}
+
 var MinStack = function () {
   this.stack = [];
   this.minStack = [];
@@ -86,3 +96,71 @@ MinStack.prototype.getMin = function () {
  * var param_3 = obj.top()
  * var param_4 = obj.getMin()
  */
+
+class Solution {
+  /**
+   * @param {string[]} operations
+   * @param {number[][]} args
+   * @return {(number|null)[]}
+   */
+  minStack(operations, args) {
+    let obj = null;
+    const output = [];
+
+    operations.forEach((operation, index) => {
+      if (operation === "MinStack") {
+        obj = new MinStack();
+        output.push(null);
+        return;
+      }
+
+      const value = obj[operation](...args[index]);
+      output.push(value === undefined ? null : value);
+    });
+
+    return output;
+  }
+}
+
+function testSolution(record) {
+  const solution = new Solution();
+  const result = solution.minStack(
+    [...record.operations],
+    record.args.map((arg) => [...arg]),
+  );
+  const pass = JSON.stringify(result) === JSON.stringify(record.expected);
+
+  console.log(`Input: operations = ${JSON.stringify(record.operations)}, args = ${JSON.stringify(record.args)}`);
+  console.log(`Expected: ${JSON.stringify(record.expected)}`);
+  console.log(`Result: ${JSON.stringify(result)}`);
+  console.log(pass ? Result.PASS : Result.FAIL);
+}
+
+const records = [
+  new MinStackRecord(
+    ["MinStack", "push", "push", "push", "getMin", "pop", "top", "getMin"],
+    [[], [-2], [0], [-3], [], [], [], []],
+    [null, null, null, null, -3, null, 0, -2],
+  ),
+  new MinStackRecord(
+    ["MinStack", "push", "top", "getMin"],
+    [[], [5], [], []],
+    [null, null, 5, 5],
+  ),
+  new MinStackRecord(
+    ["MinStack", "push", "push", "push", "getMin", "pop", "getMin", "pop", "getMin", "top"],
+    [[], [1], [1], [0], [], [], [], [], [], []],
+    [null, null, null, null, 0, null, 1, null, 1, 1],
+  ),
+  new MinStackRecord(
+    ["MinStack", "push", "push", "push", "getMin", "top", "pop", "pop", "getMin", "top"],
+    [[], [3], [4], [5], [], [], [], [], [], []],
+    [null, null, null, null, 3, 5, null, null, 3, 3],
+  ),
+];
+
+records.forEach((record, index) => {
+  console.log(`# Test case ${index + 1}`);
+  testSolution(record);
+  console.log("----------------------------------------");
+});

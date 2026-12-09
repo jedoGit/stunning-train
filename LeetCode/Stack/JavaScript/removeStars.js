@@ -35,25 +35,61 @@
 // TC: O(n) we're looping through an array
 // SC: O(n) we're using an array to store the values
 
-/**
- * @param {string} s
- * @return {string}
- */
-var removeStars = function (s) {
-  // Here we want to use stack
-  let myStack = [];
+const Result = { PASS: "\x1b[92mPASS\x1b[0m", FAIL: "\x1b[91mFAIL\x1b[0m" };
 
-  // We want to check each chars of the string s
-  // If it's not "*", we push it to the stack.
-  // If it is "*", we pop the last element of the stack.
-  for (let i = 0; i < s.length; i++) {
-    if (s.at(i) !== "*") {
-      myStack.push(s.at(i));
-    } else {
-      myStack.pop();
-    }
+class RemoveStarsRecord {
+  constructor(s, expected) {
+    this.s = s;
+    this.expected = expected;
   }
+}
 
-  // Need to return a string
-  return myStack.join("");
-};
+class Solution {
+  /**
+   * @param {string} s
+   * @return {string}
+   */
+  removeStars(s) {
+    // Here we want to use stack
+    let myStack = [];
+
+    // We want to check each chars of the string s
+    // If it's not "*", we push it to the stack.
+    // If it is "*", we pop the last element of the stack.
+    for (let i = 0; i < s.length; i++) {
+      if (s.at(i) !== "*") {
+        myStack.push(s.at(i));
+      } else {
+        myStack.pop();
+      }
+    }
+
+    // Need to return a string
+    return myStack.join("");
+  }
+}
+
+function testSolution(record) {
+  const solution = new Solution();
+  const result = solution.removeStars(record.s);
+  const pass = result === record.expected;
+
+  console.log(`Input: s = ${JSON.stringify(record.s)}`);
+  console.log(`Expected: ${JSON.stringify(record.expected)}`);
+  console.log(`Result: ${JSON.stringify(result)}`);
+  console.log(pass ? Result.PASS : Result.FAIL);
+}
+
+const records = [
+  new RemoveStarsRecord("leet**cod*e", "lecoe"),
+  new RemoveStarsRecord("erase*****", ""),
+  new RemoveStarsRecord("abc", "abc"),
+  new RemoveStarsRecord("a*b*c", "c"),
+  new RemoveStarsRecord("ab**cd*e", "ce"),
+];
+
+records.forEach((record, index) => {
+  console.log(`# Test case ${index + 1}`);
+  testSolution(record);
+  console.log("----------------------------------------");
+});

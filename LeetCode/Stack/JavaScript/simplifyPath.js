@@ -73,45 +73,81 @@
 // TC: O(n) we're processing each elements
 // SC: O(n) we're building a stack at worst will contain at most the same size as in the input
 
-/**
- * @param {string} path
- * @return {string}
- */
-var simplifyPath = function (path) {
-  // We're reading each chars and building our current filename or directory.
-  // We only want to save these to a temp variable if it's between a "/". For
-  // example, /abc/... We want to sabe abc to current.
-  // During the time we build our temp variable, we check for "/"
-  // Once we hit "/", we then check if we're getting "..", "", and ".".
-  // If we see a "" and ".", we push the temp variable to our stack.
-  // If we see a "..", we pop our stack.
-  // We do this until we read all chars.
-  // After we read all the chars, we should have a stack with values on it.
-  // We will join the values in the stack with "/" and return it.
+const Result = { PASS: "\x1b[92mPASS\x1b[0m", FAIL: "\x1b[91mFAIL\x1b[0m" };
 
-  let stack = [];
-  let curr = "";
-
-  for (let c of path + "/") {
-    if (c === "/") {
-      // Here, we saw a "/", we need to decide whether to add to the stack or pop the stack
-      if (curr === "..") {
-        // here the temp variable we built is "..", so we need to pop the stack if it's not empty
-        stack.length !== 0 && stack.pop();
-      } else if (curr !== "" && curr !== ".") {
-        // else if the temp variable we built is not null or a period
-        // for example our current var is "abc", we add it to the stack
-        stack.push(curr);
-      }
-
-      // After we performed either of the operations above, we need to clear our temp variable so we can build the next filename or directory name
-      curr = "";
-    } else {
-      // Here, we're building our temp variable so that we can add it to our stack later
-      curr += c;
-    }
+class SimplifyPathRecord {
+  constructor(path, expected) {
+    this.path = path;
+    this.expected = expected;
   }
+}
 
-  // At this point, we should have a stack full of values, we need to join each elements with "/". Also, prepend a "/"
-  return "/" + stack.join("/");
-};
+class Solution {
+  /**
+   * @param {string} path
+   * @return {string}
+   */
+  simplifyPath(path) {
+    // We're reading each chars and building our current filename or directory.
+    // We only want to save these to a temp variable if it's between a "/". For
+    // example, /abc/... We want to sabe abc to current.
+    // During the time we build our temp variable, we check for "/"
+    // Once we hit "/", we then check if we're getting "..", "", and ".".
+    // If we see a "" and ".", we push the temp variable to our stack.
+    // If we see a "..", we pop our stack.
+    // We do this until we read all chars.
+    // After we read all the chars, we should have a stack with values on it.
+    // We will join the values in the stack with "/" and return it.
+
+    let stack = [];
+    let curr = "";
+
+    for (let c of path + "/") {
+      if (c === "/") {
+        // Here, we saw a "/", we need to decide whether to add to the stack or pop the stack
+        if (curr === "..") {
+          // here the temp variable we built is "..", so we need to pop the stack if it's not empty
+          stack.length !== 0 && stack.pop();
+        } else if (curr !== "" && curr !== ".") {
+          // else if the temp variable we built is not null or a period
+          // for example our current var is "abc", we add it to the stack
+          stack.push(curr);
+        }
+
+        // After we performed either of the operations above, we need to clear our temp variable so we can build the next filename or directory name
+        curr = "";
+      } else {
+        // Here, we're building our temp variable so that we can add it to our stack later
+        curr += c;
+      }
+    }
+
+    // At this point, we should have a stack full of values, we need to join each elements with "/". Also, prepend a "/"
+    return "/" + stack.join("/");
+  }
+}
+
+function testSolution(record) {
+  const solution = new Solution();
+  const result = solution.simplifyPath(record.path);
+  const pass = result === record.expected;
+
+  console.log(`Input: path = ${JSON.stringify(record.path)}`);
+  console.log(`Expected: ${JSON.stringify(record.expected)}`);
+  console.log(`Result: ${JSON.stringify(result)}`);
+  console.log(pass ? Result.PASS : Result.FAIL);
+}
+
+const records = [
+  new SimplifyPathRecord("/home/", "/home"),
+  new SimplifyPathRecord("/home//foo/", "/home/foo"),
+  new SimplifyPathRecord("/home/user/Documents/../Pictures", "/home/user/Pictures"),
+  new SimplifyPathRecord("/../", "/"),
+  new SimplifyPathRecord("/.../a/../b/c/../d/./", "/.../b/d"),
+];
+
+records.forEach((record, index) => {
+  console.log(`# Test case ${index + 1}`);
+  testSolution(record);
+  console.log("----------------------------------------");
+});

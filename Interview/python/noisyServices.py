@@ -46,16 +46,30 @@ def noisy_services(metrics: dict[str, dict[str, int]]) -> dict[str, float]:
     }
 
 def main():
-    services = {
-        "auth": {"errors": 5, "requests": 200},  # 2.5% -> Keep
-        "payments": {"errors": 1, "requests": 100},  # 1.0% -> Exclude (not > 1%)
-        "search": {"errors": 2, "requests": 500},  # 0.4% -> Exclude
-        "checkout": {"errors": 15, "requests": 1000},  # 1.5% -> Keep
-    }
+    service_list = [
+        {
+            "auth": {"errors": 5, "requests": 200},  # 2.5% -> Keep
+            "payments": {"errors": 1, "requests": 100},  # 1.0% -> Exclude (not > 1%)
+            "search": {"errors": 2, "requests": 500},  # 0.4% -> Exclude
+            "checkout": {"errors": 15, "requests": 1000},  # 1.5% -> Keep
+        },
+        {
+            "analytics": {"errors": 0, "requests": 0},  # 0 requests -> Exclude safely
+            "billing": {"errors": 5, "requests": 0},  # Malformed 0 -> Exclude safely
+            "api": {"errors": 2, "requests": 100},  # 2.0% -> Keep
+        },
+        {
+            "just_below": {"errors": 99, "requests": 10000},  # 0.99% -> Exclude
+            "exact_one": {"errors": 100, "requests": 10000},  # 1.00% -> Exclude
+            "just_above": {"errors": 101, "requests": 10000},  # 1.01% -> Keep
+        },
+        {"cdn": {"errors": 0, "requests": 5000}},
+        {}
+    ]
 
-    result = noisy_services(services)
-
-    print(f"Noisy Services:  {result}")
+    for services in service_list:
+        result = noisy_services(services)
+        print(f"Noisy Services:  {result}")
 
 if __name__ == "__main__":
     main()

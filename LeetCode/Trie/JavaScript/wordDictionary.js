@@ -55,6 +55,16 @@
 //                                 "endOfWord": false } },
 //            "endOfWord": false }
 // We also need a marker for the end of the word that was added. Boolean.
+const Result = { PASS: "[92mPASS[0m", FAIL: "[91mFAIL[0m" };
+
+class WordDictionaryRecord {
+  constructor(operations, args, expected) {
+    this.operations = operations;
+    this.args = args;
+    this.expected = expected;
+  }
+}
+
 class TrieNode {
   constructor() {
     this.children = {};
@@ -62,72 +72,115 @@ class TrieNode {
   }
 }
 
-var WordDictionary = function () {
-  // This method initializes the word dictionary.
-  // We need a root and for this root, initialize it to an empty trie node
-  this.root = new TrieNode();
-};
-
-/**
- * @param {string} word
- * @return {void}
- */
-WordDictionary.prototype.addWord = function (word) {
-  // For each chars in the word, check if it's a key in the trie node children object, if not, add it as a key with trie node as the value
-  // If exist, switch to this trie node and mark the end of word to true
-  let cur = this.root;
-  for (let c of word) {
-    if (!cur.children[c]) {
-      cur.children[c] = new TrieNode();
-    }
-    // console.log(cur.children[c])
-    cur = cur.children[c];
+class Solution {
+  constructor() {
+    // This method initializes the word dictionary.
+    // We need a root and for this root, initialize it to an empty trie node
+    this.root = new TrieNode();
   }
-  cur.endOfWord = true;
-};
 
-/**
- * @param {string} word
- * @return {boolean}
- */
-WordDictionary.prototype.search = function (word) {
-  // DFS to check all of the children of the root node
-  // We only need to see 1 match and return true. After that, we don't need to check all the other children
-  function dfs(j, root) {
-    let cur = root;
-
-    // We need to start from index j!!!!
-    for (let i = j; i < word.length; i += 1) {
-      let c = word[i];
-
-      // This is the wildcard search if c is a "."
-      // We need to check all the children of this root trie node
-      if (c === ".") {
-        // Remember, children is an object, we can call object.values() to return all the children as an array.
-        // The values portion of the children are the trie node.
-        for (let child of Object.values(cur.children)) {
-          // console.log(child)
-          if (dfs(i + 1, child)) {
-            return true;
-          }
-        }
-        return false;
-      } else {
-        if (!cur.children[c]) {
-          return false;
-        }
-        cur = cur.children[c];
+  /**
+   * @param {string} word
+   * @return {void}
+   */
+  addWord(word) {
+    // For each chars in the word, check if it's a key in the trie node children object, if not, add it as a key with trie node as the value
+    // If exist, switch to this trie node and mark the end of word to true
+    let cur = this.root;
+    for (let c of word) {
+      if (!cur.children[c]) {
+        cur.children[c] = new TrieNode();
       }
+      cur = cur.children[c];
     }
-    return cur.endOfWord;
+    cur.endOfWord = true;
   }
 
-  return dfs(0, this.root);
-};
+  /**
+   * @param {string} word
+   * @return {boolean}
+   */
+  search(word) {
+    // DFS to check all of the children of the root node
+    // We only need to see 1 match and return true. After that, we don't need to check all the other children
+    function dfs(j, root) {
+      let cur = root;
 
-/**
- * Your WordDictionary object will be instantiated and called as such:
- * var obj = new WordDictionary()
- * obj.addWord(word)
- * var param_2 = obj.search(word)
- */
+      // We need to start from index j!!!!
+      for (let i = j; i < word.length; i += 1) {
+        let c = word[i];
+
+        // This is the wildcard search if c is a "."
+        // We need to check all the children of this root trie node
+        if (c === ".") {
+          // Remember, children is an object, we can call object.values() to return all the children as an array.
+          // The values portion of the children are the trie node.
+          for (let child of Object.values(cur.children)) {
+            if (dfs(i + 1, child)) {
+              return true;
+            }
+          }
+          return false;
+        } else {
+          if (!cur.children[c]) {
+            return false;
+          }
+          cur = cur.children[c];
+        }
+      }
+      return cur.endOfWord;
+    }
+
+    return dfs(0, this.root);
+  }
+}
+
+function testSolution(record) {
+  const solution = new Solution();
+
+  const results = record.operations.map((operation, i) => {
+    // The first operation is the constructor call, which returns null
+    if (operation === "WordDictionary") return null;
+
+    const result = solution[operation](...record.args[i]);
+    // addWord returns void, which LeetCode represents as null
+    return result === undefined ? null : result;
+  });
+
+  const pass = results.every((result, i) => result === record.expected[i]);
+
+  console.log(`Input: operations = ${JSON.stringify(record.operations)}`);
+  console.log(`       args = ${JSON.stringify(record.args)}`);
+  console.log(`Expected: ${JSON.stringify(record.expected)}`);
+  console.log(`Result: ${JSON.stringify(results)}`);
+  console.log(pass ? Result.PASS : Result.FAIL);
+}
+
+const records = [
+  new WordDictionaryRecord(
+    ["WordDictionary", "addWord", "addWord", "addWord", "search", "search", "search", "search"],
+    [[], ["bad"], ["dad"], ["mad"], ["pad"], ["bad"], [".ad"], ["b.."]],
+    [null, null, null, null, false, true, true, true]
+  ),
+  new WordDictionaryRecord(
+    ["WordDictionary", "search", "addWord", "search", "search", "search"],
+    [[], ["a"], ["a"], ["a"], ["."], [".."]],
+    [null, false, null, true, true, false]
+  ),
+  new WordDictionaryRecord(
+    ["WordDictionary", "addWord", "addWord", "search", "search", "search", "search"],
+    [[], ["at"], ["and"], ["a"], [".at"], ["an."], ["a.d."]],
+    [null, null, null, false, false, true, false]
+  ),
+  new WordDictionaryRecord(
+    ["WordDictionary", "addWord", "search", "search", "search"],
+    [[], ["hello"], ["h.ll."], ["hell"], ["....."]],
+    [null, null, true, false, true]
+  ),
+];
+
+records.forEach((record, index) => {
+  console.log(`# Test case ${index + 1}`);
+  testSolution(record);
+  console.log("----------------------------------------");
+});

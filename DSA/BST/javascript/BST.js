@@ -1,3 +1,13 @@
+const Result = { PASS: "[92mPASS[0m", FAIL: "[91mFAIL[0m" };
+
+class BSTRecord {
+  constructor(operations, args, expected) {
+    this.operations = operations;
+    this.args = args;
+    this.expected = expected;
+  }
+}
+
 class Node {
   constructor(value) {
     this.value = value;
@@ -6,7 +16,7 @@ class Node {
   }
 }
 
-class BST {
+class Solution {
   constructor() {
     this.root = null;
   }
@@ -300,3 +310,62 @@ class BST {
     return results;
   }
 }
+
+function testSolution(record) {
+  const solution = new Solution();
+
+  const results = record.operations.map((operation, i) => {
+    // The first operation is the constructor call, which returns null
+    if (operation === "BST") return null;
+
+    const result = solution[operation](...record.args[i]);
+    // insert returns the BST (or undefined for duplicates) and the other
+    // mutating methods return void, all of which are represented as null
+    return result === undefined || result === solution ? null : result;
+  });
+
+  const pass = results.every(
+    (result, i) => JSON.stringify(result) === JSON.stringify(record.expected[i])
+  );
+
+  console.log(`Input: operations = ${JSON.stringify(record.operations)}`);
+  console.log(`       args = ${JSON.stringify(record.args)}`);
+  console.log(`Expected: ${JSON.stringify(record.expected)}`);
+  console.log(`Result: ${JSON.stringify(results)}`);
+  console.log(pass ? Result.PASS : Result.FAIL);
+}
+
+const records = [
+  new BSTRecord(
+    ["BST", "insert", "insert", "insert", "contains", "contains", "rContains", "rContains"],
+    [[], [47], [21], [76], [21], [100], [76], [5]],
+    [null, null, null, null, true, false, true, false]
+  ),
+  new BSTRecord(
+    ["BST", "contains", "rContains", "rInsert", "rInsert", "rInsert", "contains", "BFS"],
+    [[], [1], [1], [2], [1], [3], [3], []],
+    [null, false, false, null, null, null, true, [2, 1, 3]]
+  ),
+  new BSTRecord(
+    ["BST", "insert", "insert", "insert", "insert", "insert", "insert", "insert", "BFS", "DFSPreOrder", "DFSPostOrder", "DFSInOrder"],
+    [[], [47], [21], [76], [18], [27], [52], [82], [], [], [], []],
+    [
+      null, null, null, null, null, null, null, null,
+      [47, 21, 76, 18, 27, 52, 82],
+      [47, 21, 18, 27, 76, 52, 82],
+      [18, 27, 21, 52, 82, 76, 47],
+      [18, 21, 27, 47, 52, 76, 82],
+    ]
+  ),
+  new BSTRecord(
+    ["BST", "insert", "insert", "insert", "insert", "insert", "deleteNode", "DFSInOrder", "BFS", "deleteNode", "contains", "DFSInOrder"],
+    [[], [49], [45], [52], [50], [60], [49], [], [], [45], [45], []],
+    [null, null, null, null, null, null, null, [45, 50, 52, 60], [50, 45, 52, 60], null, false, [50, 52, 60]]
+  ),
+];
+
+records.forEach((record, index) => {
+  console.log(`# Test case ${index + 1}`);
+  testSolution(record);
+  console.log("----------------------------------------");
+});

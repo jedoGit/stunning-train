@@ -41,7 +41,10 @@ def main():
     ]
 
     res_happy = ready_to_release(pods_happy, cves_happy)
+    print(f"Pods: {pods_happy}")
+    print(f"CVEs: {cves_happy}")
     print(f"Ready to release (Happy): {res_happy}")
+    print(f'{"==" * 30 }')
 
     pods_one_fail = [
         {"name": "auth-service-7b9f", "ready": True},
@@ -51,7 +54,11 @@ def main():
     cves_one_fail = [{"id": "CVE-2026-0412", "severity": "LOW"}]
 
     res_one_fail = ready_to_release(pods_one_fail, cves_one_fail)
+
+    print(f"Pods: {pods_one_fail}")
+    print(f"CVEs: {cves_one_fail}")
     print(f"Ready to release (One Failure): {res_one_fail}")
+    print(f'{"==" * 30 }')
 
 if __name__ == "__main__":
     main()

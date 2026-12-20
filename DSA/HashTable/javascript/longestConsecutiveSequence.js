@@ -81,41 +81,83 @@
 //   return longestStreak;
 // }
 
-function longestConsecutiveSequence(nums) {
-  const numSet = new Set();
+const Result = { PASS: "\x1b[92mPASS\x1b[0m", FAIL: "\x1b[91mFAIL\x1b[0m" };
 
-  // add the array to the set so we can look up the values
-  for (const num of nums) {
-    numSet.add(num);
+class LongestConsecutiveSequenceRecord {
+  constructor(nums, expected) {
+    this.nums = nums;
+    this.expected = expected;
   }
-
-  let longestSequenceLength = 0;
-
-  // now, we want to check each elements of the set for consecutive occurence and count how long it is
-  // we need to loop through the set.
-  for (const num of numSet) {
-    // first, check the set if current number we're checking has no number in the left that is 1 less.
-    // if there's none, we start checking and we check if there's a sequence of numbers to the right
-    // and count the length of that sequence
-    if (!numSet.has(num - 1)) {
-      let currentNum = num;
-      let currentLength = 1;
-
-      // we check the numbers to the right of the current number if it is 1 more than the current
-      // if it is, we increment the current number and the current lenght
-      // we stop until it's not 1 more than the current number.
-      while (numSet.has(currentNum + 1)) {
-        currentNum++;
-        currentLength++;
-      }
-
-      // we update our longestSequenceLength
-      // there might be multiple sequences in array so we update the current value and
-      // update it by checking the max between longestSequenceLength and currentlength
-      longestSequenceLength = Math.max(currentLength, longestSequenceLength);
-    }
-  }
-
-  // return the longestSequenceLength
-  return longestSequenceLength;
 }
+
+class Solution {
+  /**
+   * @param {number[]} nums
+   * @return {number}
+   */
+  longestConsecutiveSequence(nums) {
+    const numSet = new Set();
+
+    // add the array to the set so we can look up the values
+    for (const num of nums) {
+      numSet.add(num);
+    }
+
+    let longestSequenceLength = 0;
+
+    // now, we want to check each elements of the set for consecutive occurence and count how long it is
+    // we need to loop through the set.
+    for (const num of numSet) {
+      // first, check the set if current number we're checking has no number in the left that is 1 less.
+      // if there's none, we start checking and we check if there's a sequence of numbers to the right
+      // and count the length of that sequence
+      if (!numSet.has(num - 1)) {
+        let currentNum = num;
+        let currentLength = 1;
+
+        // we check the numbers to the right of the current number if it is 1 more than the current
+        // if it is, we increment the current number and the current lenght
+        // we stop until it's not 1 more than the current number.
+        while (numSet.has(currentNum + 1)) {
+          currentNum++;
+          currentLength++;
+        }
+
+        // we update our longestSequenceLength
+        // there might be multiple sequences in array so we update the current value and
+        // update it by checking the max between longestSequenceLength and currentlength
+        longestSequenceLength = Math.max(currentLength, longestSequenceLength);
+      }
+    }
+
+    // return the longestSequenceLength
+    return longestSequenceLength;
+  }
+}
+
+function testSolution(record) {
+  const solution = new Solution();
+  const result = solution.longestConsecutiveSequence([...record.nums]);
+  const pass = result === record.expected;
+
+  console.log(`Input: nums = ${JSON.stringify(record.nums)}`);
+  console.log(`Expected: ${record.expected}`);
+  console.log(`Result: ${result}`);
+  console.log(pass ? Result.PASS : Result.FAIL);
+}
+
+const records = [
+  new LongestConsecutiveSequenceRecord([1, 2, 3, 4, 5], 5),
+  new LongestConsecutiveSequenceRecord([1, 3, 5, 2, 4], 5),
+  new LongestConsecutiveSequenceRecord([2, 1, 4, 7, 3], 4),
+  new LongestConsecutiveSequenceRecord([9, 1, 3, 10, 2, 20, 21], 3),
+  new LongestConsecutiveSequenceRecord([100, 4, 200, 1, 3, 2], 4),
+  new LongestConsecutiveSequenceRecord([], 0),
+  new LongestConsecutiveSequenceRecord([1, 2, 2, 3], 3),
+];
+
+records.forEach((record, index) => {
+  console.log(`# Test case ${index + 1}`);
+  testSolution(record);
+  console.log("----------------------------------------");
+});

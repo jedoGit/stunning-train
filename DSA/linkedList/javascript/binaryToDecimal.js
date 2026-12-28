@@ -24,24 +24,88 @@
 // Move to the next node and repeat until you've visited all nodes.
 // Return the value in num, which now represents the decimal value of the binary number in the linked list.
 
-binaryToDecimal = () => {
-  // Initialize a variable to capture results of addition to 0
-  let num = 0;
-  // Use a temp pointer to traverse throught the LL
-  let temp = this.head;
+const Result = { PASS: "[92mPASS[0m", FAIL: "[91mFAIL[0m" };
 
-  // Traverse through the LL and stop when you get past
-  // through all the nodes in the LL
-  while (temp !== null) {
-    // Iterate through the values in the LL
-    // starting in the head
-    // Remember, the head is the MSD and the
-    // tail is the LSD
-    num = num * 2 + temp.value;
-
-    temp = temp.next;
+class Node {
+  constructor(value) {
+    this.value = value;
+    this.next = null;
   }
+}
 
-  // Return the result of the addition
-  return num;
-};
+class BinaryToDecimalRecord {
+  constructor(bits, expected) {
+    this.bits = bits;
+    this.expected = expected;
+  }
+}
+
+class Solution {
+  /**
+   * @param {Node|null} head - head of a linked list of binary digits (MSD first)
+   * @return {number}
+   */
+  binaryToDecimal(head) {
+    // Initialize a variable to capture results of addition to 0
+    let num = 0;
+    // Use a temp pointer to traverse throught the LL
+    let temp = head;
+
+    // Traverse through the LL and stop when you get past
+    // through all the nodes in the LL
+    while (temp !== null) {
+      // Iterate through the values in the LL
+      // starting in the head
+      // Remember, the head is the MSD and the
+      // tail is the LSD
+      num = num * 2 + temp.value;
+
+      temp = temp.next;
+    }
+
+    // Return the result of the addition
+    return num;
+  }
+}
+
+function buildList(values) {
+  let head = null;
+  let tail = null;
+  for (const value of values) {
+    const node = new Node(value);
+    if (head === null) {
+      head = node;
+    } else {
+      tail.next = node;
+    }
+    tail = node;
+  }
+  return head;
+}
+
+function testSolution(record) {
+  const solution = new Solution();
+  const head = buildList(record.bits);
+  const result = solution.binaryToDecimal(head);
+  const pass = result === record.expected;
+
+  console.log(`Input: ${record.bits.length ? record.bits.join(" -> ") : "(empty)"}`);
+  console.log(`Expected: ${record.expected}`);
+  console.log(`Result: ${result}`);
+  console.log(pass ? Result.PASS : Result.FAIL);
+}
+
+const records = [
+  new BinaryToDecimalRecord([1, 0, 1], 5),
+  new BinaryToDecimalRecord([1, 1, 0], 6),
+  new BinaryToDecimalRecord([0], 0),
+  new BinaryToDecimalRecord([1], 1),
+  new BinaryToDecimalRecord([1, 1, 1, 1], 15),
+  new BinaryToDecimalRecord([], 0),
+];
+
+records.forEach((record, index) => {
+  console.log(`# Test case ${index + 1}`);
+  testSolution(record);
+  console.log("----------------------------------------");
+});
